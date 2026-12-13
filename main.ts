@@ -28,6 +28,17 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const ENTRY =
   "Mum's perkedel tastes like home only fried in yesterday's sambal oil — lacy, crisp, brick-red edges hissing with chilli and garlic — while Dad recounts the pan like a bank teller short on cash.";
 
+// Guard the gate locally: fail loudly rather than write an entry the
+// checker would reject. Length is counted in code points, matching
+// the 1-200 character rule; a whitespace-only line also fails.
+const length = [...ENTRY].length;
+if (length < 1 || length > 200 || ENTRY.trim().length === 0) {
+  throw new Error(`Entry must be 1-200 non-blank characters, got ${length}`);
+}
+if (/[\r\n]/.test(ENTRY)) {
+  throw new Error("Entry must be a single line");
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
-console.log(`Wrote ${ENTRY.length} characters to /output/entry.txt`);
+console.log(`Wrote ${length} characters to /output/entry.txt`);
